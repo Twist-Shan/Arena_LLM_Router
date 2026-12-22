@@ -1,0 +1,14 @@
+# Optional research environment. Building the report needs only Python and Node.js.
+# Core numerical stack used for the archived experiments (Python 3.12).
+numpy==1.26.4
+scipy==1.13.1
+pandas==2.2.2
+pyarrow==16.1.0
+matplotlib==3.9.2
+numba==0.60.0
+threadpoolctl==3.5.0
+regex==2024.9.11
+aiohttp==3.10.5
+
+# The optional MiniLM encoder uses torch and transformers in a separate environment.
+# See prompt_embedding/embedding_pilot/README.md.

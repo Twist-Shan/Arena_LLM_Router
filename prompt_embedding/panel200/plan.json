@@ -1,0 +1,23 @@
+{
+  "training_draw": "200 of 4979 fully scored training first prompts, without replacement. Old values hidden from all new judges.",
+  "seed": 4643,
+  "judges": {
+    "a": "gpt-6.3-astra",
+    "b": "gpt-6.2-sol",
+    "c": "gpt-5.6-luna"
+  },
+  "reasoning_effort": "medium",
+  "rounds": 3,
+  "order": "Separate clean context per job, independently shuffled. Order seeds in manifest.json. No generation seed control.",
+  "task": "v0.2 necessity only, 0..4 or unknown, KRMIFEGCVQ. No difficulty or votes shown.",
+  "agreement": "Round 1 ordinal pairwise quadratic kappa and MAE. Also compare across judges after within-judge means, and within judge across rounds. Pairwise deletion by dimension. Report average over all round combinations as sensitivity.",
+  "loss": "All estimates on one common complete subset across all 9 panels and old scores. Estimate N/4 before normalization with fixed MiniLM kernel, then full conditional Bradley-Terry shared model (ridge 500).",
+  "primary": "Loss from the arithmetic mean of all nine vectors per prompt minus mean loss of nine independent single-vector fits",
+  "secondary": [
+    "Average within-judge 3-score mean fits",
+    "Average round-wise 3-judge mean fits",
+    "Baseline without N",
+    "Historical one-pass N on same IDs"
+  ],
+  "dev": "Fixed 3808 Arena votes, 3610 prompts, paired bootstrap by prompt, 3000 replicates, seed 5741. No test."
+}

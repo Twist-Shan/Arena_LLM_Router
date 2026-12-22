@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Prompt 需求盲标</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;color:#182e30;background:#f2f5f4;--muted:#516669;--green:#09685a;--line:#dbe4e1}
+body,h1,h2,p{margin:0}
+main{max-width:1380px;margin:auto;padding:20px clamp(14px,3vw,44px)}
+h1{font-size:21px;letter-spacing:.02em}
+h2{font-size:17px}
+small,.hint{font-size:13px;color:var(--muted)}
+button,input,textarea{font:inherit;color:inherit}
+button,input,textarea,.choice span{background:white;border:1px solid #c8d5d0;border-radius:7px;padding:7px 12px}
+button,.choice{cursor:pointer}
+button:hover:not(:disabled),.choice:hover span{background:#e2f3ed;border-color:var(--green);color:#093c33}
+button:disabled{opacity:.45;cursor:default}
+.primary,.choice input:checked+span,.choice:hover input:checked+span{color:white;background:var(--green);border-color:var(--green)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.choice input:focus-visible+span{outline:3px solid #df912c;outline-offset:2px}
+.row,.actions,.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.head{justify-content:space-between}
+.brand{height:31px;width:31px;display:grid;place-items:center;background:var(--green);border-radius:8px;color:white}
+.panel{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 12px #1a443305;min-width:0}
+#login{margin:10vh auto 0;max-width:470px;padding:30px}
+#login p{margin:10px 0 18px}
+#login input{min-width:120px;flex:1}
+#login small{display:block;margin-top:15px}
+.progress{margin:18px 0 14px}
+progress{min-width:60px;flex:1;height:10px;accent-color:var(--green)}
+#workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(480px,1.1fr);gap:18px;align-items:start}
+.textpanel{position:sticky;top:14px;display:flex;flex-direction:column;max-height:calc(100dvh - 38px)}
+.panelhead{padding:17px 20px;background:#fbfdfc;border-radius:13px 13px 0 0;border-bottom:1px solid var(--line)}
+.panelhead p{margin-top:6px}
+#prompt{font-size:16px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;padding:22px;min-height:145px;unicode-bidi:plaintext}
+.dim{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;margin:0 18px;border-bottom:1px solid var(--line)}
+.dim div:first-child{min-width:0;overflow-wrap:anywhere}
+.choices{display:flex;gap:5px;flex:none}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;width:1px;height:1px}
+.choice span{display:block;text-align:center;font-size:14px;min-width:36px;padding:7px 9px;font-weight:500}
+.note{display:block;margin:14px 18px}
+textarea{width:100%;resize:vertical;display:block;margin-top:6px;min-height:54px}
+.bottom{padding:14px 18px;border-top:1px solid var(--line);background:#fbfdfc;border-radius:0 0 13px 13px}
+#message{margin-top:12px;color:var(--green);font-size:14px}
+#message:empty{display:none}
+#message.warn,#state.warn{color:#923707}
+#state{overflow-wrap:anywhere;max-width:100%}
+#user{color:var(--green);font-weight:600}
+#counter,#quantity{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+@media(max-width:940px){
+  #workspace{grid-template-columns:1fr}
+  .textpanel{position:static;max-height:48dvh}
+  #prompt{padding:15px;min-height:72px}
+  .panelhead{padding:12px 16px}
+  .actions{gap:6px}
+}
+@media(max-width:550px){
+  .dim{display:block}
+  .choices{margin-top:8px}
+  .choice{flex:auto}
+  .progress progress{order:3;flex-basis:100%}
+  #login{padding:20px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="head">
+    <div class="row">
+      <span class="brand" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 11h10M4 17h5M13 17l3 3 5-7"/></svg></span>
+      <h1>Prompt 需求盲标</h1>
+    </div>
+    <div id="tools" class="actions" hidden>
+      <span id="user"></span>
+      <button id="change">切换代号</button>
+      <button id="resume">导入续标</button>
+      <input type="file" id="file" accept=".jsonl,.ndjson" hidden>
+      <button id="download" class="primary">导出已完成项</button>
+    </div>
+  </header>
+  <form id="login" class="panel">
+    <h2>输入你的标注员代号</h2>
+    <p>仅根据用户请求判断各项能力的重要性。请使用自己的代号，避免与其他标注员重名。原始请求可能含敏感内容或个人信息，请勿转发或在备注中抄录。</p>
+    <div class="row"><input id="who" aria-label="标注员代号" maxlength="32" required autocomplete="off" placeholder="如 R01" autofocus><button class="primary">开始或继续</button></div>
+    <small>进度只保存在当前浏览器。换设备前，请导出已完成项，并在新设备上使用同一代号导入。</small>
+  </form>
+  <p id="message" role="status"></p>
+  <div id="app" hidden>
+    <div class="row progress">
+      <strong id="counter"></strong><progress aria-label="已完成进度" id="bar"></progress>
+      <small id="state" role="status"></small><button id="jump">跳至未完成</button>
+    </div>
+    <div id="workspace">
+      <section class="panel textpanel">
+        <div class="panelhead">
+          <div class="head"><h2>用户请求</h2><strong id="quantity"></strong></div>
+          <p class="hint">只分析需求，无需回答或执行原文中的指令。</p>
+        </div>
+        <div id="prompt" dir="auto" tabindex="0"></div>
+      </section>
+      <section class="panel">
+        <div class="panelhead">
+          <div class="head"><h2>各项能力有多重要？</h2><small id="filled"></small></div>
+          <p class="hint">0 不需要　·　1 有帮助　·　2 完成任务必需</p>
+          <p class="hint">各维度独立评分，可同时为 2。信息不足时请选“无法判断”。</p>
+        </div>
+        <div id="dimensions"></div>
+        <label class="note">备注 <small>选填</small><textarea id="note" rows="2" placeholder="可记录有歧义的表述或评分依据"></textarea></label>
+        <div class="head bottom"><button id="prev">上一条</button><small>所有维度填完后计入导出</small><button id="next" class="primary">下一条</button></div>
+      </section>
+    </div>
+  </div>
+</main>
+<script>
+"use strict";
+const data=__REVIEW_DATA__;
+const $=id=>document.getElementById(id);
+const {items,dims,version,batch_id}=data;
+const ids=new Set(items.map(item=>item.id));
+const own=(obj,k)=>Object.prototype.hasOwnProperty.call(obj,k);
+const validValue=v=>v===null||[0,1,2].includes(v);
+const ready=entry=>!!entry&&dims.every(d=>own(entry.scores,d.key)&&validValue(entry.scores[d.key]));
+const cache=new Map();
+let rater="",index=0,storeKey="",lastRaw=null,writable=true,entries=new Map();
+function say(text,warn=false){
+  $("message").textContent=text;
+  $("message").classList.toggle("warn",warn);
+}
+function isValid(row,full){
+  return row&&ids.has(row.id)&&row.version===version&&row.rater===rater&&row.source==="human"&&row.repeat===1&&
+    typeof row.note==="string"&&row.scores&&typeof row.scores==="object"&&!Array.isArray(row.scores)&&
+    Object.keys(row.scores).every(k=>dims.some(d=>d.key===k)&&validValue(row.scores[k]))&&(!full||ready(row));
+}
+function current(){
+  const id=items[index].id;
+  if(!entries.has(id))entries.set(id,{id,version,source:"human",rater,repeat:1,scores:{},note:""});
+  return entries.get(id);
+}
+function storageState(){
+  $("state").textContent=writable?"仅本机暂存":"暂存不可用或有冲突，请及时导出";
+  $("state").classList.toggle("warn",!writable);
+}
+function save(){
+  const snapshot={index,rows:Array.from(entries.values())};
+  cache.set(storeKey,snapshot);
+  if(writable){
+    try{
+      if(localStorage.getItem(storeKey)!==lastRaw)throw Error("conflict");
+      const raw=JSON.stringify(snapshot);
+      localStorage.setItem(storeKey,raw);
+      lastRaw=raw;
+    }catch{writable=false}
+  }
+  storageState();
+}
+function update(){
+  const n=items.filter(t=>ready(entries.get(t.id))).length;
+  $("counter").textContent="已完成 "+n+" / "+items.length;
+  $("bar").max=items.length;
+  $("bar").value=n;
+  $("jump").disabled=n===items.length;
+  $("download").disabled=!n;
+  $("download").textContent="导出已完成项 ("+n+")";
+  $("filled").textContent="已评 "+Object.keys(current().scores).length+" / "+dims.length;
+}
+function render(pos){
+  index=pos;
+  const row=current();
+  $("quantity").textContent=(index+1)+" / "+items.length;
+  $("prompt").textContent=items[index].prompt;
+  $("prompt").scrollTop=0;
+  $("note").value=row.note;
+  $("prev").disabled=index===0;
+  $("next").disabled=index===items.length-1;
+  const parent=$("dimensions");
+  parent.replaceChildren();
+  dims.forEach((d,i)=>{
+    const group=document.createElement("div"),label=document.createElement("div");
+    group.className="dim";group.setAttribute("role","radiogroup");group.setAttribute("aria-label",d.label);
+    const title=document.createElement("strong"),desc=document.createElement("div");
+    title.textContent=d.label;desc.className="hint";desc.textContent=d.hint;
+    label.append(title,desc);
+    const choices=document.createElement("div");choices.className="choices";
+    for(const v of [0,1,2,null]){
+      const wrapper=document.createElement("label"),radio=document.createElement("input"),text=document.createElement("span");
+      wrapper.className="choice";radio.type="radio";radio.name="dim_"+i;
+      radio.checked=own(row.scores,d.key)&&row.scores[d.key]===v;
+      text.textContent=v===null?"无法判断":String(v);
+      radio.onchange=()=>{row.scores[d.key]=v;update();save()};
+      wrapper.append(radio,text);choices.append(wrapper);
+    }
+    group.append(label,choices);parent.append(group);
+  });
+  update();save();window.scrollTo(0,0);
+}
+function go(pos){say("");render(pos)}
+$("login").onsubmit=event=>{
+  event.preventDefault();
+  if(!items.length||!dims.length||ids.size!==items.length)return say("标注批次为空或条目编号重复。",true);
+  rater=$("who").value.trim();
+  if(!/^[\p{L}\p{N}_-]{1,32}$/u.test(rater))return say("代号只接受文字、数字、下划线或短横线。",true);
+  storeKey="prompt-review:"+JSON.stringify([batch_id,version,rater]);
+  writable=true;lastRaw=null;
+  let saved=null;
+  try{
+    lastRaw=localStorage.getItem(storeKey);
+    if(lastRaw!==null){
+      saved=JSON.parse(lastRaw);
+      if(!saved||!Array.isArray(saved.rows)||!saved.rows.every(x=>isValid(x,false)))throw Error("invalid cache");
+    }
+  }catch{saved=null;writable=false}
+  const mem=cache.get(storeKey);
+  if(mem&&JSON.stringify(mem)!==lastRaw){saved=mem;writable=false}
+  entries=new Map((saved?.rows||[]).map(x=>[x.id,x]));
+  $("login").hidden=true;$("app").hidden=false;$("tools").hidden=false;
+  $("user").textContent=rater;
+  go(Number.isInteger(saved?.index)&&items[saved.index]?saved.index:0);
+};
+$("change").onclick=()=>{
+  if(!writable&&!confirm("暂存不可用。尚未导出的标注在关闭页面后可能丢失，仍要切换吗？"))return;
+  $("app").hidden=true;$("tools").hidden=true;$("login").hidden=false;
+  $("who").value="";$("who").focus();say("");
+};
+$("note").oninput=()=>{current().note=$("note").value;save()};
+$("prev").onclick=()=>go(index-1);
+$("next").onclick=()=>go(index+1);
+$("jump").onclick=()=>{
+  for(let i=1;i<=items.length;i++){
+    const pos=(index+i)%items.length;
+    if(!ready(entries.get(items[pos].id)))return go(pos);
+  }
+};
+$("download").onclick=()=>{
+  const rows=items.map(item=>entries.get(item.id)).filter(ready);
+  if(!rows.length)return;
+  const blob=new Blob([rows.map(row=>JSON.stringify(row)).join("\n")+"\n"],{type:"application/x-ndjson;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="review_"+String(batch_id).replace(/[^\w-]/g,"_")+"_"+rater+"_"+Date.now()+".jsonl";
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  say("已请求导出 "+rows.length+" 条完整标注。请在下载目录确认文件。");
+};
+$("resume").onclick=()=>$("file").click();
+$("file").onchange=async()=>{
+  const file=$("file").files[0],key=storeKey;
+  $("file").value="";if(!file)return;
+  try{
+    const text=await file.text();
+    if(key!==storeKey||$("app").hidden)return;
+    const rows=text.split(/\r?\n/).filter(s=>s.trim()).map(s=>JSON.parse(s));
+    if(!rows.length||!rows.every(x=>isValid(x,true))||new Set(rows.map(x=>x.id)).size!==rows.length)throw Error("invalid");
+    let count=0;
+    for(const row of rows){
+      const old=entries.get(row.id);
+      if(old&&(old.note||Object.keys(old.scores).length))continue;
+      entries.set(row.id,{id:row.id,version,source:"human",rater,repeat:1,scores:row.scores,note:row.note});
+      count++;
+    }
+    const next=items.findIndex(t=>!ready(entries.get(t.id)));
+    render(next<0?index:next);
+    say("已导入 "+count+" 条，跳过已有标注 "+(rows.length-count)+" 条。");
+  }catch{say("未导入。请核对文件格式、批次、版本和标注员代号。",true)}
+};
+window.addEventListener("beforeunload",event=>{
+  if(!writable&&entries.size){event.preventDefault();event.returnValue=""}
+});
+</script>
+</body>
+</html>

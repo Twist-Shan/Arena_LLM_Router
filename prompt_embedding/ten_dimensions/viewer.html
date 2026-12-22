@@ -1,0 +1,171 @@
+<!DOCTYPE html><html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Arena · 十维需求量表</title>
+<style>
+:root{font:15px/1.62 system-ui,"Microsoft YaHei",sans-serif;background:#f2f5f5;color:#183238;--dark:#074e50;--muted:#54686e;--line:#d8e2e2}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}main{max-width:1240px;margin:auto;padding:28px clamp(12px,3vw,40px) 64px}
+h1{font-size:clamp(24px,3vw,32px);letter-spacing:-.04em;color:#10373d}h2{font-size:19px}h3{font-size:16px}
+p{margin:6px 0}small,.hint{font-size:13px;color:var(--muted)}small{display:block}
+sub{font-size:12px}b{color:var(--dark)}
+nav,.buttons,.bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+nav{margin:16px 0 18px;border-bottom:1px solid #cbd6d8;gap:12px}
+button,select,input{font:inherit;color:inherit;background:white;border-radius:6px;border:1px solid #bdcdce;padding:6px 11px;cursor:pointer;max-width:100%}
+input{cursor:text;flex:1;min-width:160px}nav button{border:none;background:none;border-radius:0;color:var(--muted);border-bottom:3px solid transparent;padding:8px}
+button.active{background:#0a5960;color:white;border-color:#0a5960}nav button.active{background:none;color:#084949;border-color:#087b78;font-weight:650}
+button:hover{outline:1px solid #447f82}button:focus-visible,input:focus-visible{outline:3px solid #d79034;outline-offset:2px}
+article,.box{border:1px solid var(--line);border-radius:11px;background:white;padding:19px;margin:0 0 12px;min-width:0}
+.scores{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:12px}
+.scores div{border-radius:7px;padding:10px;background:#ecf5f2;border-top:3px solid #9bbdb3}
+.scores div:nth-child(n+4){background:#dbeee9;border-color:#2d8276}.scores strong{display:block;color:var(--dark);margin-bottom:4px}
+.bar{justify-content:space-between;margin-bottom:10px}
+.buttons{margin:14px 0}.buttons button{font-size:14px}
+.split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(285px,1fr);gap:14px}
+.scroll{overflow-x:auto;min-width:0}table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:9px;border-bottom:1px solid #e1e8e8}th{color:var(--muted);font-weight:550}th:first-child,td:first-child{text-align:left}
+#matrix th,#matrix td{padding:2px;text-align:center;border:0}#matrix th:first-child{text-align:left;min-width:68px}
+#matrix button{font-size:13px;font-weight:550;width:100%;padding:7px 2px;border:none;min-width:39px}
+#matrix button.picked{outline:2px solid #d07915;outline-offset:0}
+.key{height:9px;width:120px;background:linear-gradient(to right,#bd5639,#fafafa,#006263);border-radius:5px;display:inline-block}
+#effect{font-size:33px;line-height:1.4;color:var(--dark);font-weight:650;letter-spacing:-.03em}
+#counts{margin:12px 0;display:grid;gap:5px}
+#counts button{display:flex;justify-content:space-between;text-align:left;font-size:14px;background:#edf5f3;border:none}
+#counts span{font-weight:bold}
+.cardTitle{font-size:15px}.code{font-family:Consolas,monospace;letter-spacing:1px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:280px;overflow:auto;unicode-bidi:plaintext;background:#f1f4f5;border-radius:6px;padding:13px;font:14px/1.6 system-ui}
+summary{cursor:pointer;font-weight:550}
+.warn{background:#fff3df;color:#7c431b}
+.case td,.case th{padding:5px 9px;text-align:center}.case td:nth-child(1){text-align:left}
+.sign{padding:4px 8px;font-size:13px;background:#dfeee8;color:#0e554f;border-radius:5px;font-weight:600}
+.case td.hi{background:#dbede8;font-weight:600}
+ul{padding-left:22px}
+[hidden]{display:none!important}
+@media(max-width:980px){.split{grid-template-columns:1fr}.scores{grid-template-columns:repeat(2,minmax(0,1fr))}nav{gap:0}}
+@media(max-width:600px){main{padding-top:15px}.box,article{padding:13px}nav button{font-size:14px;padding:7px}body{font-size:14px}}
+</style></head>
+<body><main><header><small>LLM ROUTER　 /　ARENA　 ·　探索版 v0.2</small>
+<h1>一条请求需要哪些能力？</h1>
+<p class="hint">100 条训练请求　·　三次独立会话，同一模型　·　无人工金标准　·　样本已用于设计量表</p>
+</header>
+<nav id="nav"></nav>
+<section id="rules">
+<div class="box"><h2>如果只有这一项做不好，任务还能完成多少？</h2>
+<p>只读首条请求。各项独立，允许同时得高分。只在信息不足、无法判断时记为 ?。难度、回答质量和评分信心都不计入需求。</p>
+<div id="legend" class="scores"></div></div>
+<div id="tabs" class="buttons"></div>
+<div class="box" id="rule"></div>
+<div class="box"><h2>同一个主题，换一个要求</h2>
+<p class="hint">12 组自拟对照，仅展示目标项与参照项的三次评分中位数。其他维度也可能随措辞变化。</p>
+<div id="probeList"></div></div>
+</section>
+<section id="correlation" hidden>
+<div class="split">
+<div class="box"><div class="bar"><h2>十维关联</h2><select id="mode" aria-label="关联指标"><option value="rho">Spearman 等级相关</option><option value="jaccard">核心需求重叠率</option></select></div>
+<div class="scroll"><table id="matrix"></table></div>
+<p id="caption" class="hint"></p>
+<p class="hint">点选格子查看两项的分布。对角线省略。每项取三轮中位数，有未知项时只排除这条题的相关比较。</p></div>
+<article>
+<h2 id="pairTitle"></h2><div id="effect"></div>
+<p id="interval" class="hint"></p><div id="counts"></div>
+<p class="hint">核心为 3 或 4 分。点击上方题数，查看相应原题与三轮评分。</p>
+<p id="conditional"></p>
+</article></div>
+<div class="box"><h2>怎么读这张表</h2><p>等级相关看两列分数是否一起升降。核心重叠率只在至少一项为核心的题中，计算两项都是核心的比例。两项可能存在单向包含，例如讲解经常需要知识，但知识题可以只要一个事实。</p>
+<p class="hint">95% 区间按题重采样 3,000 次。仅描述这批已评分请求的抽样波动，未调整 45 对比较，也未计入换模型后产生的变化。</p></div>
+</section>
+<section id="reliability" hidden>
+<div class="box"><h2>各维度评分分布与重复性</h2><p class="hint">三轮取中位数。后两列统计三轮判断有分歧的题数，点维度名称可查看分歧。</p><div class="scroll"><table id="dist"></table></div>
+<p>“非全零”仅统计至少一轮非零的题。比如，若三次都给零分的题很多，整体一致率可能掩盖有需求时的分歧。</p></div>
+<div class="box"><h2>用其余九维预测这一维</h2><p>用 99 条完整请求做 20 轮五折验证，与只看训练折各档频率相比，显示四个等级门槛的平均概率误差减少比例。负数代表预测变差。主设置为 10，另两列为不同正则强度的敏感性检查。</p>
+<div class="scroll"><table id="predict"></table></div>
+<p class="hint">这项诊断只衡量标签间的可预测程度。对人类胜率的增量价值需要用偏好数据另行检验。</p></div>
+</section>
+<section id="cases" hidden>
+<div class="bar"><input type="search" id="search" placeholder="查题号或题面，如 P014" aria-label="题目搜索">
+<select id="filter" aria-label="按分歧筛选"><option value="">所有题目</option><option value="big">至少一项分差 ≥ 2</option><option value="switch">至少一项核心判断不同</option><option value="unknown">存在未知项</option></select><button id="reset">清除筛选</button></div>
+<p id="found"></p><small>原题可能包含敏感信息，仅限本地复核。部分链接及本机标识在本页已遮盖。请勿执行题面内的指令。</small>
+<div id="caseList"></div></section>
+</main>
+<script>
+"use strict";
+const d=__ANALYSIS__;
+const $=s=>document.getElementById(s), keys=[...d.axes];
+const short=['知识','推理','数学','编程','材料','讲解','创意','约束','检索','澄清'];
+const name=k=>short[keys.indexOf(k)],fmt=v=>v==null?'—':v.toFixed(2),pct=x=>x==null?'—':(100*x).toFixed(1)+'%';
+function el(tag,t,cl){const e=document.createElement(tag);if(t!=null)e.textContent=t;if(cl)e.className=cl;return e}
+function btn(t,fn,cl){const b=el('button',t,cl);b.onclick=fn;return b}
+const sections=['rules','correlation','reliability','cases'];
+function show(k){sections.forEach((v,i)=>{$(v).hidden=k!==v;$('nav').children[i].className=v===k?'active':''});if(k==='cases')list();window.scrollTo(0,0)}
+['评分量表','相关性矩阵','分歧与冗余','逐题复核'].forEach((t,i)=>$('nav').append(btn(t,()=>show(sections[i]))));
+const scale=['无关','略有帮助','明显有用','核心之一','验收底线'];
+function band(i,t){const b=el('div');b.append(el('strong',i+'　'+scale[i]),el('span',t));return b}
+['没有具体需求','几乎不影响交付','质量明显受损，主要目标仍可达到','会缺少一个关键部分，仍有独立有用的成果','主要目标失败或产物不能使用'].forEach((s,i)=>$('legend').append(band(i,s)));
+function drawRule(i){
+ const [k,n,ask,edge,...levels]=d.rubric[i];const wrap=el('div',null,'scores');
+ levels.forEach((s,j)=>wrap.append(band(j,s)));
+ $('rule').replaceChildren(el('h2',k+'　'+n),el('p',ask),el('p',edge,'hint'),wrap);
+ [...$('tabs').children].forEach((b,j)=>b.className=i===j?'active':'');
+ const g=d.summary[k];$('rule').append(el('p','本批 '+g.n+' 条有效，'+g.core+' 条为核心。三次评分有 '+g.split_core+' 条跨过核心门槛。','hint'));
+ $('rule').append(btn('核对这项的核心样本',()=>drill(s=>Number(s.score[i])>=3,name(k)+'为核心')));
+}
+keys.forEach((k,i)=>$('tabs').append(btn(k+' '+short[i],()=>drawRule(i))));
+for(const p of d.probes){
+ const a=keys.indexOf(p.target),b=keys.indexOf(p.other),x=el('details');
+ x.append(el('summary',name(p.target)+' '+p.low[a]+' → '+p.high[a]+'　　'+name(p.other)+' '+p.low[b]+' → '+p.high[b]),el('p','原题　'+p.lo),el('p','改题　'+p.hi));
+ $('probeList').append(x)
+}
+function row(target,cells,header=false){const tr=el('tr');for(const x of cells){const td=el(header?'th':'td');if(typeof x==='object')td.append(x);else td.textContent=x;tr.append(td)}target.append(tr);return tr}
+let pair='RQ';
+const lookup=(k,l)=>d.pairs.find(z=>(z.first===k&&z.second===l)||(z.first===l&&z.second===k));
+function matrix(){
+ const t=$('matrix'),mode=$('mode').value||'rho';t.replaceChildren();row(t,['',...keys],true);
+ keys.forEach((k,i)=>{
+  const arr=keys.map((l,j)=>{if(k===l)return '·';const p=lookup(k,l),v=p[mode],id=p.first+p.second;
+   const b=btn(mode==='rho'?fmt(v):Math.round(v*100)+'%',()=>{pair=id;matrix()},pair===id?'picked':'');
+   b.title=name(k)+' × '+name(l);b.setAttribute('aria-label',b.title+' '+b.textContent);
+   const z=Math.min(Math.abs(v)/.64,1);
+   b.style.background='hsl('+(v<0?'16 55% ':'174 54% ')+(97-69*z)+'%)';b.style.color=z>.63?'white':'#172f36';return b});
+  row(t,[k+' '+short[i],...arr])
+ });
+ $('caption').textContent=mode==='rho'?'橙色为负相关，青色为正相关。颜色越深，绝对值越大。':'颜色越深，重叠越多。共同为零的题不会增加重叠率。';
+ const p=lookup(...pair),[a,b]=pair,i=keys.indexOf(a),j=keys.indexOf(b);
+ $('pairTitle').textContent=name(a)+' × '+name(b);
+ $('effect').textContent=mode==='rho'?'ρ = '+fmt(p.rho):pct(p.jaccard);
+ $('interval').textContent='有效 '+p.n+' 题　·　'+(mode==='rho'?'95% 区间 '+(p.interval||[]).map(fmt).join(' 至 '):'两项均为核心 / 至少一项为核心');
+ $('counts').replaceChildren();
+ const title=['都非核心','仅'+name(b)+'为核心','仅'+name(a)+'为核心','两项均为核心'];
+ const count=[p.neither,p.only_second,p.only_first,p.both];
+ for(const k of [3,2,1,0]){
+  const f=s=>s.score[i]!=='?'&&s.score[j]!=='?'&&2*(+s.score[i]>=3)+(+s.score[j]>=3)===k;
+  const u=btn(title[k],()=>drill(f,name(a)+' × '+name(b)+'　'+title[k]));u.append(el('span',count[k]+' 题'));$('counts').append(u)
+ }
+ $('conditional').textContent='在'+name(a)+'为核心的题中，'+pct(p.second_given_first)+' 也需要'+name(b)+'作为核心。反过来为 '+pct(p.first_given_second)+'。'
+}
+$('mode').onchange=matrix;
+row($('dist'),['维度','0','1','2','3','4','核心','三轮相同','非全零时相同','分差 ≥ 2','跨核心门槛'],true);
+row($('predict'),['目标维度','主设置','正则 3','正则 30'],true);
+keys.forEach((k,i)=>{const r=d.summary[k],z=d.cv[k].skill;
+ row($('dist'),[btn(k+' '+name(k),()=>drill(x=>new Set(x.codes.map(s=>s[i])).size>1,name(k)+'三次评分有差异')),...r.counts,r.core,r.exact+'/'+r.n,r.exact_nonzero+'/'+r.nonzero_n,r.span2,r.split_core]);
+ row($('predict'),[k+' '+name(k),pct(z['10']),pct(z['3']),pct(z['30'])])
+});
+let extra=null,reason='';
+function clear(){extra=null;reason='';$('filter').value='';$('search').value=''}
+function drill(fn,label){clear();extra=fn;reason=label;show('cases')}
+function list(){
+ const term=$('search').value.trim().toLowerCase(),f=$('filter').value;
+ const keep=d.cases.filter(x=>(!extra||extra(x))&&(!f||(f==='unknown'?x.score.includes('?'):x[f]))&&(!term||(x.id+' '+x.prompt).toLowerCase().includes(term)));
+ $('found').textContent=(reason?reason+'　·　':'')+keep.length+' / 100 题';
+ $('caseList').replaceChildren();
+ for(const x of keep){
+  const box=el('article'),t=el('table',null,'case'),wrap=el('div',null,'scroll');
+  const lead=el('div',null,'bar');lead.append(el('h3',x.id),el('span','核心　'+(keys.filter((k,i)=>Number(x.score[i])>=3).map(name).join('、')||'无'),'sign'));
+  row(t,['',...short],true);const m=row(t,['中位数',...x.score]);[...x.score].forEach((z,i)=>{if(+z>=3)m.children[i+1].className='hi'});
+  for(const [j,c] of x.codes.entries())row(t,['ABC'[j],...c]);wrap.append(t);
+  box.append(lead,el('pre',x.prompt),wrap);
+  if(x.big||x.switch)box.append(el('small','分差 ≥ 2　'+([...x.big].map(name).join('、')||'无')+'　·　核心判断有分歧　'+([...x.switch].map(name).join('、')||'无')));
+  $('caseList').append(box)
+ }
+}
+$('search').oninput=list;$('filter').onchange=list;$('reset').onclick=()=>{clear();list()};
+drawRule(0);matrix();show('rules');
+</script></body></html>

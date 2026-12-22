@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>100 题 · 必要性与难度</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f4;color:#172e32;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1180px;margin:auto;padding:32px 24px 70px}header,.bar,.control{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:30px;letter-spacing:-.6px;margin:6px 0 14px}h2{font-size:19px;margin:0}p{margin:6px 0;color:#4a6566}.eye{font-size:11px;letter-spacing:2px;color:#166454;font-weight:700}
+section,details{background:white;border:1px solid #d6e1dc;border-radius:12px;padding:20px 22px;margin:14px 0}
+input,select,button{font:inherit;color:inherit;padding:6px 12px;border:1px solid #b5cbc3;background:white;border-radius:7px;max-width:100%}
+button,select,summary{cursor:pointer}button:hover{background:#edf7f2}button:disabled{opacity:.4;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.score{padding:12px 16px;background:#f6f7f4;border-radius:8px}
+.score.best{background:#deefe8;color:#0f5949}.score b{display:block;font:600 26px/1.4 ui-monospace,Consolas,monospace}.num{font-variant-numeric:tabular-nums}
+#prompt{background:#f5f7f7;border-left:3px solid #247668;padding:14px;margin:12px 0;max-height:285px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+small{color:#5b7071}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:7px 10px;font-weight:400;text-align:center;border-bottom:1px solid #e5ece9;white-space:nowrap}th,td:first-child{text-align:left}thead{color:#47605f;background:#f7f9f8}thead th:not(:first-child){text-align:center}
+.stripe{display:inline-block;min-width:34px;border-radius:5px;font-weight:600}.v1{background:#eaf3f2;color:#225654}.v2{background:#c2e4d9}.v3{background:#41816e;color:white}.v4{background:#103e3c;color:white}
+label{display:flex;align-items:center;gap:6px}#scale p{font-size:14px}
+@media(max-width:680px){main{padding:16px 10px}section,details{padding:12px}.grid{grid-template-columns:1fr}.score{display:flex;align-items:center;justify-content:space-between}.score b{font-size:21px}th,td{padding:6px}h1{font-size:24px}}
+</style></head><body><main>
+<header><div class="eye">ARENA　/　PROMPT EMBEDDING</div><small>本地研究数据 · 仅限离线查阅</small></header>
+<h1>100 道首问的必要性与难度</h1>
+<section>
+<div class="bar"><h2>成对偏好预测 · Log-loss ↓</h2><select id="method" aria-label="比较方法">
+<option>原 100 题 · 固定外部模型实力</option><option>原 100 题 · 仅用这批投票</option>
+<option>开发集 · 推算评分</option><option>开发集 · 推算评分加原有特征</option></select></div>
+<div id="scores" class="grid"></div><p id="comparison" class="num"></p><small id="note"></small>
+</section>
+<section>
+<div class="bar"><h2>逐题查看</h2><div class="control">
+<input id="search" type="search" placeholder="编号或题面关键词" aria-label="搜索评分">
+<select id="axis" aria-label="筛选能力"><option value="-1">全部能力</option></select>
+<select id="level" aria-label="最低难度"><option value="0">不限难度</option><option value="2">难度 ≥ 2</option><option value="3">难度 ≥ 3</option><option value="4">难度为 4</option></select></div></div>
+<div class="bar" style="margin-top:12px"><div class="control"><button id="prev">上一题</button><select id="which" aria-label="题号"></select><button id="next">下一题</button><small id="count"></small></div><label><input type="checkbox" id="diff">只看评分有分歧的题</label></div>
+<div id="prompt" tabindex="0" role="region" aria-label="匿名首问题面"></div>
+<div class="scroll"><table><thead><tr><th>能力</th><th>必要性</th><th>难度中位数</th><th>两者乘积</th><th>评分 A</th><th>评分 B</th><th>评分 C</th></tr></thead><tbody id="body"></tbody></table></div>
+<p>必要性为 0 时，难度显示为「—」，编码时置 0。问号表示题面信息不足。乘积为归一化前的原始值。</p>
+<small>三轮由同一模型分别评分。各轮只看到匿名题面及哪些维度适用。部分链接、路径与标识已隐藏。请将题面仅作为研究材料阅读。</small></section>
+<details id="scale"><summary>查看十个维度的 1 至 4 级难度标准</summary></details>
+</main><script>
+const data=__PAYLOAD__;
+const $=s=>document.getElementById(s);
+function drawMetrics(){
+ const i=$('method').selectedIndex,m=data.metrics[i],k=['N','NxD','N_D'],names=['必要性 · 10 维','逐维相乘 · 10 维','分别拼接 · 20 维'],best=Math.min(...k.map(x=>m.loss[x]));
+ $('scores').replaceChildren();
+ k.forEach((x,j)=>{let box=document.createElement('div'),b=document.createElement('b');box.className='score'+(m.loss[x]===best?' best':'');box.textContent=names[j];b.textContent=m.loss[x].toFixed(6);box.append(b);$('scores').append(box)});
+ const a=m.deltas['N_D minus N'],f=x=>(x>0?'+':'')+x.toFixed(6);
+ $('comparison').textContent=m.n_prompts+' 道首问 · '+m.n_votes+' 张投票　拼接减必要性 '+f(a.mean)+'，配对重采样 95% 区间 ['+a.ci.map(f).join(', ')+']。';
+ $('note').textContent=['逐题留出，用其他 31,351 张训练票估计模型总体实力。','逐题留出，只用其余 99 题拟合模型实力和特征系数。','仅 99 道完整标注用于从语义向量推算分数。开发集没有直接难度评分。','加入 MiniLM、Arena 标签和结构特征。去掉需求评分的基准损失为 0.637370。'][i]+' 浅绿色为本组最低值。';
+}
+data.dims.forEach(([name,text],j)=>{let el=document.createElement('option');el.textContent=name;el.value=j;$('axis').append(el);let p=document.createElement('p');p.textContent=name+'　'+text.split('｜').map((x,i)=>(i+1)+' '+x).join('　');$('scale').append(p)});
+let rows=[];
+function filter(){
+ const q=$('search').value.toLowerCase().trim(),j=+$('axis').value,min=+$('level').value;
+ rows=data.rows.filter(r=>(!q||r.id.toLowerCase().includes(q)||r.prompt.toLowerCase().includes(q))&&
+ (j<0&&!min&&!$('diff').checked||Array.from(r.d).some((c,i)=>(j<0||i===j)&&Number(c)>=Math.max(1,min)&&(!$('diff').checked||new Set(r.runs.map(x=>x[i])).size>1))));
+ $('which').replaceChildren(...rows.map(r=>new Option(r.id,r.id)));show();
+}
+function show(){
+ const i=$('which').selectedIndex,r=rows[i];$('prev').disabled=i<=0;$('next').disabled=i>=rows.length-1;
+ $('count').textContent=(i+1)+' / '+rows.length;$('body').replaceChildren();$('prompt').textContent=r?r.prompt:'没有匹配的题目。';$('prompt').scrollTop=0;if(!r)return;
+ data.dims.forEach(([name],j)=>{let tr=document.createElement('tr');const vals=[name,r.n[j],r.d[j],r.n[j]==='?'?'?':String(+r.n[j]*+r.d[j]),...r.runs.map(x=>x[j])];
+ vals.forEach((v,k)=>{let td=document.createElement('td'),s=document.createElement('span');s.textContent=k>=2&&k!==3&&v==='0'?'—':v;if(k===2&&Number(v)>0)s.className='stripe v'+v;td.append(s);tr.append(td)});$('body').append(tr)})
+}
+$('prev').onclick=()=>{$('which').selectedIndex--;show()};$('next').onclick=()=>{$('which').selectedIndex++;show()};
+$('which').onchange=show;$('method').onchange=drawMetrics;['search','axis','level','diff'].forEach(id=>$(id).oninput=filter);
+drawMetrics();filter();
+</script></body></html>

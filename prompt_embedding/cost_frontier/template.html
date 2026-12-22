@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arena · 同预算路由对照</title>
+<style>
+*{box-sizing:border-box} body{margin:0 auto;padding:28px 4vw 48px;max-width:1150px;color:#172f42;font:15px/1.62 system-ui,"Microsoft YaHei",sans-serif;background:#fafcfd;font-variant-numeric:tabular-nums}
+h1{font-size:clamp(23px,3vw,31px);line-height:1.25;margin:10px 0} h2{font-size:17px;margin:20px 0 6px} p{margin:8px 0;color:#4a6174}
+label,small{color:#52697b} header,.controls,.stats,.mix{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{font-size:12px;font-weight:700;color:#087869;letter-spacing:.06em}
+input,select,button{font:inherit;border:1px solid #c1ced5;padding:5px 8px;border-radius:6px;color:#18384d;background:#fff}
+select{max-width:100%}input[type=number]{width:106px}input[type=range]{accent-color:#007667;min-width:140px;flex:1;padding:0;cursor:pointer}
+button{cursor:pointer;padding:4px 10px}button:hover{border-color:#08796b;color:#08796b}.controls{margin:18px 0 12px}
+.stats{background:white;display:grid;grid-template-columns:repeat(4,1fr);padding:14px 18px;border:1px solid #dfe7eb;border-radius:10px;gap:8px}
+.stats div{min-width:0}strong{display:block;font-size:clamp(20px,3vw,30px);line-height:1.38}.stats small{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#canvas{width:100%;display:block;touch-action:pan-y;cursor:crosshair} .mix{align-items:start;gap:36px}.mix section{flex:1;min-width:min(335px,100%)}
+.line{font-size:13px;display:grid;grid-template-columns:minmax(130px,1fr) 25% 57px;gap:8px;align-items:center;margin:6px 0}.line span:first-child{overflow-wrap:anywhere}.line span:last-child{text-align:right}
+.track{display:block;background:#e5edf0;border-radius:3px;overflow:hidden;height:8px}.track i{display:block;height:100%}
+.note{border-top:1px solid #d5dfe5;margin-top:24px;padding-top:12px;font-size:14px}a{color:#23608c}
+@media(max-width:680px){.stats{grid-template-columns:1fr 1fr}.controls{gap:8px}input[type=range]{order:5;flex-basis:100%}.mix{gap:0}body{font-size:14px;padding-top:16px}}
+</style>
+<header>ARENA &nbsp; / &nbsp; COST–PERFORMANCE
+<select id="mode" aria-label="成本假设">
+<option value="main">各模型的训练集平均输出长度</option>
+<option value="uniform">统一输出长度 · 847 tokens</option>
+<option value="stress">推理模型的计费输出翻倍</option></select></header>
+<h1>同样的预算，按题选模型能多赢多少？</h1>
+<p>3,610 道开发首问，39 款可选模型。纵轴是 Router 预测的平均胜率，参照每款模型在原模型池中的其余 51 个对手。</p>
+<div class="controls"><label>美元 / 千次请求 &nbsp;<input id="budget" type="number" step="any" value="5"></label>
+<input id="slider" type="range" min="0" max="2000" value="1000" aria-label="预算，对数刻度">
+<div><button data-v="0.5">$0.5</button> <button data-v="1">$1</button> <button data-v="5">$5</button> <button data-v="10">$10</button> <button id="pro">Pro 同胜率</button></div></div>
+<div class="stats">
+<div style="color:#ad4c15">固定单模型<strong id="fw"></strong><small id="fm"></small></div>
+<div style="color:#3263ae">最优随机混合<strong id="rw"></strong><small id="rs"></small></div>
+<div style="color:#007667">个性化路由<strong id="pw"></strong><small id="ps"></small></div>
+<div>个性化比随机高<strong id="lift"></strong><small id="lift2"></small></div></div>
+<svg id="canvas" role="img" aria-label="三种策略的预测胜率随平均预算的变化，点击可设定预算"></svg>
+<p id="explain"></p>
+<div class="mix">
+<section><h2 style="color:#3263ae">最优随机混合的调用占比</h2><div id="rand"></div></section>
+<section><h2 style="color:#007667">个性化路由的调用占比</h2><div id="pers"></div></section>
+</div>
+<div class="note"><b>证据范围</b>
+<p>模型费率取自 2025 年 12 月的历史快照。平均输入 117 tokens，主图按各模型在训练集的平均可见输出计费，未计路由开销与不可见推理。第三种情景对指定推理模型的输出费用乘二，仅检验敏感性。所有策略遵守同一平均预算上限，允许剩余。</p>
+<p>Router 同时选模和评分，预测收益可能偏高。另在真实对战双方中二选一，每千次 5 美元时，人类投票命中率提高 0.17 个百分点，95% 区间为 −1.16 至 +1.39。此项核查只适用于第一种成本假设。</p></div>
+<script>
+'use strict';
+const data=__DATA__;
+const $=id=>document.getElementById(id), pct=z=>(100*z).toFixed(2)+'%',money=z=>'$'+z.toFixed(3);
+const names=data.names, mu=data.mu;
+let s,b=5,minB,maxB,basePlot,svgW,svgH;
+const L=52,R=23,T=22;
+function at(curve,budget){
+  let x=curve.x,y=curve.y,w=names.map(()=>0);w[curve.first]=1;
+  for(const [nx,ny,i,j] of curve.pieces){
+    const q=Math.max(0,Math.min(1,(budget-x)/(nx-x)));
+    w[i]-=q/curve.n;w[j]+=q/curve.n;
+    if(q<1){y+=q*(ny-y);break}
+    x=nx;y=ny;
+  }
+  return {y,w,spend:w.reduce((v,h,i)=>v+h*s.c[i],0)}
+}
+function fixed(budget){let k=s.f[0];for(let j of s.f)if(s.c[j]<=budget)k=j;return k}
+const frac=v=>Math.log(v/minB)/Math.log(maxB/minB), value=t=>minB*(maxB/minB)**t;
+const X=x=>L+frac(x)*(svgW-L-R), Y=y=>T+(.75-y)/.47*(svgH-T-50);
+function chart(){
+  svgW=Math.max(330,Math.round($('canvas').getBoundingClientRect().width));
+  svgH=svgW<580?270:330;
+  $('canvas').setAttribute('viewBox','0 0 '+svgW+' '+svgH);
+  let svg='';
+  const line=(x,y,u,v,color='#d9e4ea')=>'<path stroke="'+color+'" fill="none" d="M'+x+' '+y+' L'+u+' '+v+'"/>';
+  const text=(x,y,t,anchor='middle')=>'<text x="'+x+'" y="'+y+'" fill="#50667a" text-anchor="'+anchor+'" font-size="12">'+t+'</text>';
+  for(let tick of [.3,.4,.5,.6,.7]){
+    let y=Y(tick);svg+=line(L,y,svgW-R,y)+text(L-9,y+4,Math.round(tick*100)+'%','end');
+  }
+  for(let tick of (svgW<580?[.1,.3,1,3,10,30]:[.1,.15,.2,.3,.5,1,2,3,5,8,10,16,30])){
+    if(tick>=minB&&tick<=maxB)svg+=text(X(tick),svgH-29,tick)
+  }
+  svg+=text((svgW+L-R)/2,svgH-5,'预算上限（美元 / 千次请求，对数刻度）');
+  let path='M'+L+' '+Y(mu[s.f[0]]);
+  for(let j of s.f)path+='H'+X(s.c[j])+'V'+Y(mu[j]);
+  svg+='<path stroke="#ad4c15" stroke-width="2" fill="none" d="'+path+'H'+X(maxB)+'"/>';
+  for(let type of ['r','p']){
+    let curve=s[type],i=0,x=curve.x,y=curve.y;
+    let d='M'+L+' '+Y(y);
+    const xx=Array.from({length:600},(_,k)=>value((k+1)/600));
+    if(type==='r')for(const t of curve.pieces)xx.push(t[0]);
+    for(const z of xx.sort((a,b)=>a-b)){
+      while(i<curve.pieces.length&&curve.pieces[i][0]<=z){[x,y]=curve.pieces[i++]}
+      let h=y;
+      if(i<curve.pieces.length){const [nx,ny]=curve.pieces[i];h+=(ny-y)*(z-x)/(nx-x)}
+      d+='L'+X(z).toFixed(2)+' '+Y(h).toFixed(2);
+    }
+    svg+='<path fill="none" stroke-width="3" '+(type==='r'?'stroke="#3263ae" stroke-dasharray="7 4"':'stroke="#007667"')+' d="'+d+'"/>';
+  }
+  basePlot=svg;
+}
+function mix(w,id,color){
+  $(id).innerHTML=w.map((v,i)=>[v,i]).filter(t=>t[0]>1e-10).sort((a,b)=>b[0]-a[0]).map(([v,i])=>
+    '<div class="line"><span>'+names[i]+'</span><span class="track"><i style="background:'+color+';width:'+100*v+'%"></i></span><span>'+(v<.00005?'&lt;0.01%':pct(v))+'</span></div>').join('');
+}
+function show(z){
+  b=Math.min(maxB,Math.max(minB,z));
+  $('budget').value=+b.toFixed(6);$('slider').value=Math.round(2000*frac(b));
+  let j=fixed(b),r=at(s.r,b),p=at(s.p,b);
+  $('fw').textContent=pct(mu[j]);$('fm').textContent=names[j];$('fm').title=names[j];
+  $('rw').textContent=pct(r.y);$('pw').textContent=pct(p.y);
+  $('rs').textContent='预计花费 '+money(r.spend);$('ps').textContent='预计花费 '+money(p.spend);
+  $('lift').textContent='+'+Math.max(0,100*(p.y-r.y)).toFixed(2)+' 个点';
+  $('lift2').textContent='比固定高 '+Math.max(0,100*(p.y-mu[j])).toFixed(2)+' 个点';
+  let x=X(b);
+  $('canvas').innerHTML=basePlot+'<path stroke="#8c9fad" stroke-dasharray="3 3" d="M'+x+' '+T+'V'+(svgH-50)+'"/>'+
+    [[mu[j],'#ad4c15'],[r.y,'#3263ae'],[p.y,'#007667']].map(([y,c])=>'<circle cx="'+x+'" cy="'+Y(y)+'" r="5" fill="'+c+'" stroke="white" stroke-width="1.5"/>').join('');
+  mix(r.w,'rand','#3263ae');mix(p.w,'pers','#007667');
+  $('explain').textContent='固定使用 '+names[j]+' 预计花费 '+money(s.c[j])+'。如果把个性化路由选中的模型随机分配给各道题，保持调用占比和总花费不变，预测胜率为 '+pct(p.w.reduce((v,h,i)=>v+h*mu[i],0))+'。';
+}
+function reset(){
+  s=data[$('mode').value];
+  minB=s.p.x;maxB=Math.ceil(1.1*Math.max(s.p.pieces.at(-1)[0],s.r.pieces.at(-1)[0]));
+  $('budget').min=minB;$('budget').max=maxB;
+  chart();show(b)
+}
+$('mode').onchange=reset;
+$('budget').onchange=e=>show(+e.target.value);
+$('slider').oninput=e=>show(value(e.target.value/2000));
+document.querySelectorAll('[data-v]').forEach(e=>e.onclick=()=>show(+e.dataset.v));
+$('canvas').onclick=e=>{const box=e.currentTarget.getBoundingClientRect();show(value(((e.clientX-box.left)*svgW/box.width-L)/(svgW-L-R)))};
+$('pro').onclick=()=>{
+  let target=Math.max(...mu),x=s.p.x,y=s.p.y;
+  for(const [nx,ny] of s.p.pieces){if(ny>=target){show(x+(nx-x)*(target-y)/(ny-y));return}x=nx;y=ny}
+};
+window.addEventListener('resize',()=>{chart();show(b)});reset();
+</script></html>

@@ -1,0 +1,25 @@
+{
+  "reference": "panel_all/raw_29951",
+  "primary": "prompt minus current",
+  "control": "prompt minus constant",
+  "other_base": "same features but without strength-gap modulation",
+  "scale": "2 sigmoid(b + z w)",
+  "intercept": "unpenalized",
+  "need": "10 predicted Raw Mean coordinates",
+  "all": "predicted Raw Mean, 12 prompt structural features, 384 MiniLM coordinates. No per-vote tags in the scalar.",
+  "normalization": "Use training moments. Per-block total variance 10, text centered with a single common scale.",
+  "families": [
+    "need",
+    "all"
+  ],
+  "lambda": [
+    10,
+    100,
+    1000,
+    10000
+  ],
+  "select": "Minimize grouping-fold validation log-loss of the calibrator on fixed out-of-fold training logits, no dev. Refit on all OOF logits. Select separately for each base.",
+  "folds": 5,
+  "bootstrap_draws": 3000,
+  "bootstrap_seed": 5741
+}

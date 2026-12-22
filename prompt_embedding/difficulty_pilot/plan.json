@@ -1,0 +1,23 @@
+{
+  "axes": "KRMIFEGCVQ",
+  "sample": "open100",
+  "necessity": "ten_dimensions original three-run median, no simulated-review overrides",
+  "difficulty": "median of three AI assessments of originally positive slots, 1..4, inactive=0, unknown=?",
+  "representations": [
+    "N",
+    "NxD",
+    "N_D"
+  ],
+  "scales": "N and D divided by four; NxD is elementwise product of scaled scores, N_D is concatenation. Impute unknown by fold-training column means after encoding. Standardize all to total training variance 10.",
+  "primary": "Leave one of the 100 original prompts out (all battles together), pairwise logistic BT. Fixed model strengths from remaining 31351 training votes outside the 100. Fit only the model-by-representation slopes using other 99 annotated prompts.",
+  "direct_lambda": 100,
+  "other_lambdas": [
+    10,
+    500
+  ],
+  "secondary": "Same held-out prompts, estimate intercepts from scratch using only remaining annotated prompts, intercept ridge 1.",
+  "proxy": "Fit kernel ridge on 99 fully scored anchors to the three encoded targets, leave own anchors out as before. Fixed conditional BT on 31456 training votes. Compare on 3808 dev votes. Also compare appended to tag, MiniLM, structure model.",
+  "proxy_lambda": 500,
+  "ci": "3000 paired resamples of prompt groups keeping OOF and dev predictions fixed. Exploratory, not adjusted for multiplicity; excludes training and rater variation.",
+  "seed": 5741
+}

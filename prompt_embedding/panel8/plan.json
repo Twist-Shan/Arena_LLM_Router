@@ -1,0 +1,91 @@
+{
+  "axes": "KRMIFEGCVQ",
+  "seed": 6833,
+  "order_seed": 4729,
+  "models": [
+    {
+      "short": "DS",
+      "id": "deepseek/deepseek-v4.1-flash-1017",
+      "provider": "sail-research/fp4/us",
+      "input": 0.026,
+      "output": 0.26,
+      "effort": "off",
+      "temp": true
+    },
+    {
+      "short": "Qwen4",
+      "id": "qwen/qwen4-35b-a3b",
+      "provider": "primeintellect/flex",
+      "input": 0.03,
+      "output": 0.18,
+      "effort": "off",
+      "temp": true
+    },
+    {
+      "short": "GLM",
+      "id": "z-ai/glm-5.3-flash",
+      "provider": "relace/fp4",
+      "input": 0.0356,
+      "output": 0.0784,
+      "effort": "off",
+      "temp": true
+    },
+    {
+      "short": "Hy4",
+      "id": "tencent/hy4-flash",
+      "provider": "fireworks/spot",
+      "input": 0.035,
+      "output": 0.1405,
+      "effort": "off",
+      "temp": true
+    },
+    {
+      "short": "Sonnet",
+      "id": "anthropic/claude-sonnet-5.5",
+      "provider": "google-vertex/global",
+      "input": 2,
+      "output": 10,
+      "effort": "low",
+      "temp": false
+    },
+    {
+      "short": "Hydrogen",
+      "id": "google/gemini-4-hydrogen",
+      "provider": "google-vertex/global",
+      "input": 1.5,
+      "output": 7.5,
+      "effort": "low",
+      "temp": true
+    },
+    {
+      "short": "Kimi",
+      "id": "moonshotai/kimi-k3.1-pro",
+      "provider": "wafer/us",
+      "input": 0.253,
+      "output": 8.1,
+      "effort": "off",
+      "temp": true
+    },
+    {
+      "short": "Luna",
+      "id": "openai/gpt-6-luna",
+      "provider": "azure",
+      "input": 0.1,
+      "output": 0.5,
+      "effort": "low",
+      "temp": false
+    }
+  ],
+  "rounds": 5,
+  "mode": "necessity",
+  "size": 200,
+  "previous": "panel200",
+  "temperature": 0.6,
+  "comparisons": [
+    "within_avg minus single_avg",
+    "all_mean minus across_avg",
+    "all_mean minus shared",
+    "all_mean minus gpt_across_avg"
+  ],
+  "estimand": "Same 200 prompt IDs, coordinate-wise available training labels, equal model-weight prefit means, minibatches of independent requests. Compare unrounded means trained on fixed 31456 votes, evaluated on 3808 dev votes. No test."
+}

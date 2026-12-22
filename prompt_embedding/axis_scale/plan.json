@@ -1,0 +1,28 @@
+{
+  "reference": "discrimination/prompt",
+  "primary": "combined minus scalar",
+  "control": "combined minus fixed",
+  "methods": {
+    "fixed": "freeze the prompt scalar, train 10 constant dimension factors",
+    "axis": "only prompt-dependent factors on 10 dimensions",
+    "combined": "freeze the prompt scalar, train prompt-dependent factors on 10 dimensions"
+  },
+  "formula": "a0 * (base_logit + sum((2 sigmoid(X W_k)-1) * raw_need_k * (coef_ik-coef_jk)/scale_k)). With axis only, a0=1. Offsets stay in residual.",
+  "features": "intercept + 10 standardized OOF predicted Raw Mean necessity scores. Penalize all dimension coefficients including intercepts.",
+  "families": [
+    "diagonal",
+    "full"
+  ],
+  "ridge": [
+    0.1,
+    1,
+    10,
+    100,
+    1000,
+    10000
+  ],
+  "selection": "Minimum vote-weighted 5-fold calibration log-loss on frozen training OOF predictions. Original scalar retrained inside calibration folds. No dev tuning.",
+  "routing": "52 models, mean win probability against the other 51. Average per model over repeated rows of the same held-out prompt before selecting one model. Also count switches per row.",
+  "seed": 5741,
+  "draws": 3000
+}

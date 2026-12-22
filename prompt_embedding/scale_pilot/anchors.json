@@ -1,0 +1,74 @@
+[
+  [
+    "F",
+    "我们下周办读书会，想安排活动。给出一个日程建议。",
+    "根据这则通知写一段摘要，保留所有日期和地点。通知：读书会周三下午在图书馆，周六上午在公园。",
+    "把下面的通知概括一下，时间和地点不能漏。读书会周三下午在图书馆，周六上午在公园。"
+  ],
+  [
+    "F",
+    "用英文写一句关于春天的开场白。",
+    "把这段春季开场白译成英文，保留所有比喻和语气。原文：春风敲了敲门，又把冬天请了出去。",
+    "请将“春风敲了敲门，又把冬天请了出去”翻译成英语，语气与比喻均保持原样。"
+  ],
+  [
+    "F",
+    "给我想一个咖啡店菜单。",
+    "菜单上写着拿铁18元、美式15元、热巧克力22元，请逐项抄录名称和金额。",
+    "逐一提取下列菜单中的品名及价格。拿铁18元、美式15元、热巧克力22元。"
+  ],
+  [
+    "E",
+    "列出二次方程的求根公式。",
+    "给刚开始学代数的学生讲清二次方程求根公式每个符号的含义，并配例子。",
+    "请用初学者能听懂的话解释二次方程求根公式中的每个符号，再举例。"
+  ],
+  [
+    "E",
+    "What is the capital of Australia?",
+    "Explain to a ten-year-old why Canberra was chosen as Australia's capital. Use a simple analogy.",
+    "Use an easy analogy to teach a child aged ten why Australia chose Canberra for its capital."
+  ],
+  [
+    "E",
+    "掷一枚均匀硬币两次，两次都是正面的概率是多少？",
+    "请面向小学生，用画树状图的思路，讲解掷均匀硬币两次全是正面的概率。",
+    "用小学生能懂的树状图解释，为什么抛两次公平硬币能算出两次都是正面的概率。"
+  ],
+  [
+    "I",
+    "What does sorting a list mean?",
+    "Write a working Python function that sorts a list of dates in descending order.",
+    "Implement a runnable Python function to order dates in a list from newest to oldest."
+  ],
+  [
+    "I",
+    "Excel 有没有求平均数的功能？",
+    "为 Excel 写一个能运行的公式，求 A1 到 A10 中所有正数的平均值。",
+    "请给出可直接粘贴进 Excel 的公式，计算 A1:A10 中大于 0 的数的均值。"
+  ],
+  [
+    "I",
+    "What is a SQL join?",
+    "Write a runnable SQL query joining orders and customers by customer_id. Return each order id and the customer's name.",
+    "Implement a SQL query using orders and customers joined on customer_id, selecting each order id and customer name."
+  ],
+  [
+    "C",
+    "推荐几本适合初学者的物理读物。",
+    "推荐三本适合初学者的物理读物，严格输出 JSON 数组，每项只含书名、作者两项，不附前言。",
+    "给物理初学者列三本书。仅返回合法 JSON 数组，每项只写书名和作者，不要前言。"
+  ],
+  [
+    "C",
+    "Give me ideas for weekend activities.",
+    "Suggest exactly three weekend activities. Give one per line using at most four words, with no intro.",
+    "Give three and only three weekend activities, one on each line, four words maximum per activity. No preamble."
+  ],
+  [
+    "C",
+    "写一段欢迎新同学入学的话。",
+    "写一段欢迎新同学入学的话，严格限制在 30 个汉字以内，不使用标点。",
+    "欢迎新同学入学时说一段话，不能有标点，至多三十个汉字。"
+  ]
+]

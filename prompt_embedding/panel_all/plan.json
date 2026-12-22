@@ -1,0 +1,31 @@
+{
+  "sizes": [
+    100,
+    200,
+    500,
+    1000,
+    2000,
+    3000,
+    4000,
+    5000,
+    10000,
+    20000,
+    29951
+  ],
+  "prefix": 5000,
+  "total": 29951,
+  "extension_seed": 8933,
+  "order_seed": 6073,
+  "axes": "KRMIFEGCVQ",
+  "temperature": 0.6,
+  "judges": [
+    "DS",
+    "Qwen4",
+    "GLM"
+  ],
+  "repeats": 1,
+  "previous_sha": "dbbc29ac34b8bd3e4f6512ea6d46d9b55b43d63b6c9f18422c0aa78e2b729f7d",
+  "sampling": "Keep panel5000 ids and their first scores. Permute remaining nonreserved training ids by seed. Add the 120 previously reserved training ids only at full coverage, scoring from prompt alone. No dev or test prompts are sent.",
+  "methods": "Per-prefix available raw means /4 or mean percentiles by judge and axis, tied midranks (r-1)/(n_known-1). Leave missing coordinates out of the kernel fit.",
+  "evaluation": "31,456 training votes. Same 3,808 dev votes, 3,610 prompts, conditional Bradley-Terry with penalty 500, clipped kernel predictions with analytic leave-one-anchor-out fits. Paired dev prompt bootstrap 3000 seed 5741. Primary contrast rank minus raw at full coverage."
+}

@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.zip binary
+Arena-Router-Report.html linguist-generated=true
+prompt_embedding/report/snapshot/** linguist-generated=true
+prompt_embedding/report/katex-0.16.22.zip linguist-vendored=true

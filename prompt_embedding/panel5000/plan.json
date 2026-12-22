@@ -1,0 +1,27 @@
+{
+  "sizes": [
+    100,
+    200,
+    500,
+    1000,
+    2000,
+    3000,
+    4000,
+    5000
+  ],
+  "prefix": 200,
+  "extension_seed": 5869,
+  "order_seed": 7193,
+  "axes": "KRMIFEGCVQ",
+  "temperature": 0.6,
+  "judges": [
+    "DS",
+    "Qwen4",
+    "GLM"
+  ],
+  "repeats": 1,
+  "previous_sha": "e125185ce7b7334b4a57d96e242c4f3366c3d60eb546b9d7bf08bd538050be4f",
+  "sampling": "First 200 in panel8 order. Seeded permutation of the other 4800 frozen train IDs, no development or test labels. First round only.",
+  "methods": "Mean of available judges' 0-4 scores, divided by 4. Or mean of tied percentiles (midrank-1)/(n_observed-1), computed separately for each prefix, judge, and axis. Omit missing coordinates, never zero-fill.",
+  "evaluation": "31,456 fixed training votes, all 3,808 development votes, frozen semantic baseline plus 10 estimated features with penalty 500. Leave-one-labeled-prompt-out kernel ridge, predicted features clipped to [0,1]. Primary contrast rank minus raw at 5000. Report all sizes and comparisons to baseline and 200. Paired dev prompt bootstrap 3000, seed 5741."
+}

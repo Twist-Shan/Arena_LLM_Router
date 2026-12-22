@@ -1,0 +1,20 @@
+{
+  "panel": "e125185ce7b7334b4a57d96e242c4f3366c3d60eb546b9d7bf08bd538050be4f",
+  "training_prompts": 200,
+  "judges": 8,
+  "repeats": 5,
+  "axes": "KRMIFEGCVQ",
+  "first_step": "take available repeats per prompt, judge and axis; no zero imputation",
+  "methods": {
+    "raw": "mean across available judge means divided by 4",
+    "zscore": "population standardization across scored training prompts by judge and axis, then average available judges",
+    "rank": "midrank percentiles (midrank-1)/(n-1) across observed training prompts by judge and axis, then average available judges",
+    "calibrated": "one factor per axis, least squares on observed judge means only, judge-specific offsets and positive slopes, latent vector centered with unit population SD"
+  },
+  "primary": "same kernel and prediction bounds as panel8. Scale each zscore/calibrated column by its training min and range. Raw and percentile are already in [0,1].",
+  "sensitivity": "same four methods, each affinely compressed about its training mean before kernel ridge to avoid clipping. Assert no clipping. Downstream standardization cancels this transformation.",
+  "reference": "shared baseline without new features and raw five-round average",
+  "contrasts": "all six differences, and against shared, per vote, paired 95% development-prompt bootstrap with fixed fits",
+  "seed": 5741,
+  "draws": 3000
+}

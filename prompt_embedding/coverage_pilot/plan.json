@@ -1,0 +1,33 @@
+{
+  "sizes": [
+    100,
+    250,
+    500,
+    750,
+    1000
+  ],
+  "direct_validation": 300,
+  "seed_subsets": 4261,
+  "repeats": 30,
+  "primary": "Direct annotation learning curve. Fix global BT on all training votes outside union of 1000. Model-specific slopes fit on nested training prefixes. Primary contrast: 1000 vs 100 with N_D on fixed 300 direct development prompts. Secondary: N_D vs N at 1000.",
+  "direct_ridge": 100,
+  "secondary_ridge": [
+    10,
+    500
+  ],
+  "representations": [
+    "N",
+    "NxD",
+    "N_D"
+  ],
+  "normalization": "Fit on training only. Per-column standardize, total block variance 10. Encode unknown with centered zero. All direct prompts included.",
+  "inference": "Proxy: complete annotations in each prefix teach the same MiniLM ridge regressor. Evaluate all 3808 dev votes; train conditional BT on 31456. Compare 3 proxy-only and 3 plus original features for 100, 500 and 1000. Check whether N_D adds to frozen configuration of semantic_gap, refit all coefficients with additional model-specific N_D slopes.",
+  "proxy_ridge": 500,
+  "proxy_sizes": [
+    100,
+    500,
+    1000
+  ],
+  "bootstrap": "3000 paired by prompt, fixed predictions, seed 5741. No use of test votes.",
+  "source": "One joint AI read of prompt per item. Old 100 re-rated for consistency. Same task rubrics."
+}

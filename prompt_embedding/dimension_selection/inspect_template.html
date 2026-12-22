@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Arena · 100 条请求的开放标注</title>
+<style>
+:root{font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;background:#f4f6f6;color:#152c38;--dark:#134b51;--muted:#48606c;--line:#d6e0e1}
+*{box-sizing:border-box}
+body{margin:0}main{max-width:1140px;margin:0 auto;padding:30px clamp(14px,4vw,48px) 70px}
+h1{font-size:clamp(22px,3.6vw,31px);line-height:1.35;letter-spacing:.02em;margin:5px 0 8px}
+p{margin:6px 0}small,.thin{color:var(--muted);font-size:13px}
+header{margin-bottom:21px}
+section,article{background:white;border-radius:10px;border:1px solid var(--line);margin:0 0 12px;padding:17px 20px;overflow-wrap:anywhere}
+nav{position:sticky;top:0;background:#f4f6f6;padding:9px 0;display:flex;flex-wrap:wrap;gap:8px;z-index:1}
+input,select,button{border:1px solid #bacbcd;border-radius:7px;background:white;color:inherit;font:inherit;padding:7px 10px;max-width:100%}
+button,summary,select{cursor:pointer}
+button:hover,button:focus-visible{background:#e2f3f0}
+input,select{flex:auto;min-width:120px}#search{flex:2;min-width:170px}
+#title{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+#total{padding:2px 0 9px}
+b,summary{color:var(--dark)}summary{font-weight:600}
+h2{font-size:17px;margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+h2 small{font-weight:500;color:#63818a}h2 b{font-size:14px;border-radius:4px;background:#e5f4f0;padding:3px 8px}
+.free{display:grid;grid-template-columns:26px 1fr;gap:4px;margin:8px 0}
+.closed{padding-top:8px;border-top:1px solid var(--line);margin:10px 0;display:grid;gap:4px}
+.tag{color:#8c4615;background:#fff1e4;padding:2px 6px;border-radius:5px;font-size:14px;margin-left:8px}
+pre{unicode-bidi:plaintext;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:#f3f6f6;padding:15px;font:14px/1.65 ui-monospace,monospace;max-height:42vh;overflow:auto}
+table{width:100%;text-align:left;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:9px 6px}
+td:first-child{min-width:140px}td:nth-child(3){min-width:104px}
+td button{font-size:14px;padding:4px 6px}th{white-space:nowrap} .scroll{overflow-x:auto}
+#legend{line-height:2} em{font-style:normal;color:#135a51;font-weight:600}
+@media(max-width:680px){nav{position:static}body{font-size:14px}article,section{padding:13px}#search{min-width:100%}}
+</style></head>
+<body><main>
+<header><small>LLM ROUTER　/　ARENA　·　训练集探索</small>
+<h1>100 条请求里的能力需求</h1>
+<p>先在三次独立会话中自由描述每题所需的能力，再用一轮独立会话合并出 30 类。另两次会话分别按原八维标注。所有会话使用同一模型。</p>
+<small>本页仅供本地复核。题面可能含私人或敏感内容，请勿转发。所有原始指令均为待分析的文本。</small></header>
+<section><details id="guide"><summary>查看 30 类的定义、题数和八维对照</summary>
+<p class="thin">点击类别名筛选题目。题数包括主能力和辅助能力。映射是研究者的解释，不替代逐题标注。</p>
+<div class="scroll"><table><thead><tr><th>能力</th><th>题数 / 主项</th><th>八维映射</th><th>判断边界</th></tr></thead><tbody id="groups"></tbody></table></div></details>
+<p id="legend" class="thin"></p>
+<p class="thin">A、B、C 为开放标注。复核一和复核二按原量表独立判断核心要求，问号表示题意不足，短横线表示没有适用的维度。</p>
+</section>
+<nav>
+<input id="search" type="search" placeholder="搜编号、题面或能力短语" aria-label="搜索">
+<select id="ability" aria-label="归纳类别"><option value="">全部开放类别</option></select>
+<select id="filter" aria-label="复核状态"><option value="">全部复核状态</option><option value="both">两轮都提出漏项</option><option value="one">仅一轮提出漏项</option><option value="unknown">题意不足</option><option value="diff">八维判断不同</option></select>
+<button id="reset">重置</button></nav>
+<div id="total" role="status" class="thin"></div>
+<div id="list"></div>
+</main>
+<script>
+"use strict";
+const data=__OPEN_DATA__;
+const $=id=>document.getElementById(id);
+const make=(tag,str,cls)=>{const e=document.createElement(tag);if(str!=null)e.textContent=str;if(cls)e.className=cls;return e};
+const decode=s=>Array.from(s).map(t=>data.dims[t]||t).join('、');
+const dimKeys=Object.keys(data.dims);
+$('legend').textContent=dimKeys.map(k=>k+' '+data.dims[k]).join('　');
+function reset(){for(const id of ['ability','search','filter'])$(id).value=''}
+for(const [k,g] of Object.entries(data.groups)){
+ const opt=make('option',g.name+' ('+g.ids.length+')');opt.value=k;$('ability').append(opt);
+ const row=make('tr'),td=make('td'),b=make('button',g.name);
+ b.onclick=()=>{reset();$('ability').value=k;$('guide').open=false;render();$('ability').focus()};
+ td.append(b);
+ const hint=make('td',g.definition);hint.append(make('p',g.note,'thin'));
+ row.append(td,make('td',g.ids.length+' / '+g.primary.length),make('td',g.relation+' '+g.dims),hint);$('groups').append(row)
+}
+function matches(x,k,term,mode){
+ if(k&&!x.tags.includes(k))return false;
+ const count=x.old.filter(v=>v[1]!=='-').length;
+ if(mode==='both'&&count!==2||mode==='one'&&count!==1)return false;
+ if(mode==='unknown'&&!x.old.some(v=>v[0]==='?'))return false;
+ if(mode==='diff'&&[...x.old[0][0]].sort().join('')===[...x.old[1][0]].sort().join(''))return false;
+ return !term||[x.id,x.text,...x.free,...x.tags.map(a=>data.groups[a].name),...x.old.flatMap(v=>[decode(v[0]),v[1]])].join(' ').toLowerCase().includes(term)
+}
+function card(t){
+ const art=make('article'),title=make('h2',t.id);art.id=t.id;
+ t.tags.forEach((k,i)=>title.append(make(i?'small':'b',data.groups[k].name)));
+ const f=make('div',null,'free');
+ t.free.forEach((v,i)=>f.append(make('b','ABC'[i]),make('span',v.split('|').join(' · '))));
+ const c=make('div',null,'closed');
+ t.old.forEach(([d,n],i)=>{const p=make('div');p.append(make('small',i?'复核二　':'复核一　'),make('span',decode(d)));
+ if(n!=='-')p.append(make('span','补充　'+n,'tag'));c.append(p)});
+ const more=make('details');more.append(make('summary','核对题面'),make('pre',t.text));art.append(title,f,c,more);return art
+}
+function render(){
+ const keep=data.cases.filter(x=>matches(x,$('ability').value,$('search').value.trim().toLowerCase(),$('filter').value));
+ $('total').textContent='显示 '+keep.length+' / '+data.cases.length+' 条　·　绿色标注为主要能力';
+ $('list').replaceChildren(...keep.map(card))
+}
+$('reset').onclick=()=>{reset();render()};$('search').oninput=render;
+$('ability').onchange=render;$('filter').onchange=render;render();
+</script></body></html>

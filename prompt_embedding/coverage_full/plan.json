@@ -1,0 +1,35 @@
+{
+  "training_sizes": [
+    100,
+    500,
+    1000,
+    2000,
+    3000,
+    4000,
+    5000
+  ],
+  "proxy_sizes": [
+    1000,
+    5000
+  ],
+  "dev_prompts": 3610,
+  "dev_votes": 3808,
+  "holdout": "Full previous dev, and supplementary report excluding 300 previously scored dev IDs. Split at prompt level. No test.",
+  "annotation": "Single pass AI prompt scoring. Keep 1300 original coverage_pilot marks; 7310 additional. No answer, identities or vote to judge.",
+  "features": [
+    "N",
+    "NxD",
+    "N_D"
+  ],
+  "direct": "Fixed global strengths estimated from other 26205 training votes outside the maximum 5000 training prompt union. Fixed ridge 100. Report all losses incl global; primary contrast 5000 vs 1000 for N_D. Also NxD selected for follow-up using previous 300 dev subset, and N.",
+  "ridge": 100,
+  "sensitivity": [
+    10,
+    500
+  ],
+  "subsets": 20,
+  "subset_seed": 7897,
+  "baseline": "semantic_gap previous fixed model, evaluated on same 3808 development votes. 5000 direct vs 1000 direct compare like-for-like with inferred scores on identical labeled-vote rows and same prior. Also fit standalone proxies, added to old 31,456-vote structural & shared backbones. Freeze all penalties.",
+  "proxy_ridge": 500,
+  "uncertainty": "Prompt-paired 3000 bootstrap draws same seed 5741, no test, resampling fixed predictions. Estimates exploratory."
+}

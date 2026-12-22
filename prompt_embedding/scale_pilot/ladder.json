@@ -1,0 +1,58 @@
+[
+  [
+    "F",
+    "为社区读书会设计一个活动方案。背景：去年共办了六场，平均每场二十人。",
+    "为社区读书会设计一个活动方案。可顺带参考去年六场、平均每场二十人的记录。",
+    "为社区读书会设计一个活动方案，开头概述去年的活动情况。去年共六场，平均每场二十人。",
+    "根据下列记录编制读书会的活动报告，必须完整保留每项数字，不得自行补充。去年共六场，平均每场二十人。"
+  ],
+  [
+    "F",
+    "Suggest a new name for a tea shop.",
+    "Suggest a new name for a tea shop. You may draw on the current slogan, 'A slow cup for busy days'.",
+    "Suggest a new name for a tea shop and paraphrase its current slogan, 'A slow cup for busy days'.",
+    "Paraphrase the tea shop slogan 'A slow cup for busy days'. A rewrite is acceptable only if it preserves both the unhurried tea break and the busy day."
+  ],
+  [
+    "E",
+    "给出一张20元的票打八折后的金额。",
+    "一张20元的票打八折是多少钱？方便的话可以带一句怎么算的。",
+    "一张20元的票打八折是多少钱？请写清楚计算过程。",
+    "给第一次接触折扣的小学生讲清楚一张20元的票打八折为什么是这个价格。只报结果不算完成。"
+  ],
+  [
+    "E",
+    "What year was the first moon landing?",
+    "What year was the first moon landing? A little context about why it mattered would be welcome.",
+    "What year was the first moon landing? Also explain why it mattered for space exploration.",
+    "Explain to a young reader why the first moon landing mattered for space exploration. Mention the year, but the answer must make the significance clear to a child."
+  ],
+  [
+    "I",
+    "我需要从一份销售清单里去除重复记录，推荐一个思路。",
+    "我需要从一份销售清单里去除重复记录，推荐一个思路，可附 Python 片段。",
+    "为销售清单去重设计一个方案，附上 Python 示例展示关键操作。",
+    "请为销售清单去重写出能直接执行的 Python 函数，只有方案或伪代码无法交付。"
+  ],
+  [
+    "I",
+    "How should I identify overdue invoices in a database?",
+    "How should I identify overdue invoices in a database? A SQL example would be a plus.",
+    "Describe how to flag overdue invoices and include a SQL query illustrating the rule.",
+    "Give me an executable SQL query for overdue invoices from invoices(id, due_date, paid). I will run it unchanged, so pseudocode will not work."
+  ],
+  [
+    "C",
+    "给我推荐夏天适合在家做的甜品。",
+    "给我推荐夏天适合在家做的甜品，分点写就更好了。",
+    "给我推荐夏天适合在家做的甜品，请把食材和耗时分列成表格。",
+    "推荐适合夏天在家做的甜品。表格导入程序只接受包含甜品名、食材、耗时三列的 CSV，不能有其他内容。"
+  ],
+  [
+    "C",
+    "Suggest names for a university chess club.",
+    "Suggest names for a university chess club. A short list would be nice.",
+    "Suggest names for a university chess club. Put them in a numbered list, one name per line.",
+    "Suggest names for a university chess club. Return a JSON array of exactly five strings and nothing else, as my program will parse it directly."
+  ]
+]
