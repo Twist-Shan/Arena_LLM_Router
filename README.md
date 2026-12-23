@@ -43,10 +43,12 @@ $$
 p(x,A,B)=\frac{1}{1+\exp\bigl(-(s_A(x)-s_B(x))\bigr)}.
 $$
 
-The global model learns one constant score per model. A conditional model lets each score vary with the prompt. For each development vote $t$, let $p_t$ be the predicted probability that A wins and let $y_t$ equal 1 if A wins and 0 if B wins. We report the average negative log probability of the observed choices, using natural logarithms.
+The global model learns one constant score per model. A conditional model lets each score vary with the prompt.
+
+**Log-loss.** For vote $t$, let $p_t$ be the predicted probability that A wins. The outcome $y_t$ is 1 if A wins and 0 if B wins. We compute the mean log-loss $L$ over $N$ development votes using natural logarithms.
 
 $$
-\operatorname{LogLoss}=-\frac{1}{N}\sum_{t=1}^{N}
+L=-\frac{1}{N}\sum_{t=1}^{N}
 \left[y_t\log p_t+(1-y_t)\log(1-p_t)\right].
 $$
 
